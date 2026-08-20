@@ -25,6 +25,10 @@ command/done(kind=success|error)
 
 The projection stages the request at `command/run` and publishes it only when the matching `command/done` succeeds. A failed command is durable diagnostic history but not domain state.
 
+The fold state is losslessly JSON-serializable so Harness can checkpoint it through `sessionProjectionCache`. Its pending-command table uses a plain object rather than process-local containers such as `Map`.
+
+`session/end-seed` closes pending command pairs but does not clear the published projection: Harness emits that marker both for native forks and for ordinary persisted-Session restores. Every Weave command carries its receiving `sessionId`; direct Session reads filter inherited commands by that identity, and the Client refuses to render a projection owned by another Session while a newly forked child is waiting for its local `adopt` command.
+
 ## Tree reconstruction
 
 ```text

@@ -24,7 +24,7 @@ interface PendingCommand {
 
 export interface WeaveFoldState {
   readonly projection: WeaveProjection | null
-  readonly pending: ReadonlyMap<string, PendingCommand>
+  readonly pending: Readonly<Record<string, PendingCommand>>
 }
 
 const candidateSchema = z.object({ id: z.string().min(1).max(80), text: z.string().min(1).max(12000) }).strict()
@@ -75,7 +75,7 @@ export function decodeCommand(raw: string): WeaveCommand | undefined {
 }
 
 export function initialFoldState(): WeaveFoldState {
-  return { projection: null, pending: new Map() }
+  return { projection: null, pending: {} }
 }
 
 function applySuccessfulCommand(
@@ -133,22 +133,23 @@ function applySuccessfulCommand(
 }
 
 export function applyWeaveEvent(state: WeaveFoldState, event: SessionEvent): WeaveFoldState {
-  // Harness inserts this marker at a fork boundary. Parent commands are valid
-  // context, but they must never become the child's local Weave projection.
-  if (event.type === 'session/end-seed') return initialFoldState()
+  // Harness emits this marker after any seeded replay, including ordinary
+  // persistence restore. It is therefore only a pending-command boundary;
+  // clearing the projection here would make every restart forget Weave.
+  if (event.type === 'session/end-seed') return { projection: state.projection, pending: {} }
   if (event.type === 'command/run' && event.data.name === WEAVE_COMMAND && event.data.args !== undefined) {
     const command = decodeCommand(event.data.args)
     if (command === undefined) return state
-    const pending = new Map(state.pending)
-    pending.set(String(event.data.commandId), { commandId: String(event.data.commandId), command })
+    const commandId = String(event.data.commandId)
+    const pending = { ...state.pending, [commandId]: { commandId, command } }
     return { projection: state.projection, pending }
   }
   if (event.type !== 'command/done') return state
   const id = String(event.data.commandId)
-  const request = state.pending.get(id)
+  const request = state.pending[id]
   if (request === undefined) return state
-  const pending = new Map(state.pending)
-  pending.delete(id)
+  const pending = { ...state.pending }
+  delete pending[id]
   if (event.data.kind !== 'success') return { projection: state.projection, pending }
   return {
     projection: applySuccessfulCommand(state.projection, request.command, request.command.sessionId),
@@ -162,9 +163,9 @@ export function foldWeave(events: readonly SessionEvent[], sessionId: string): W
     if (event.type === 'command/run' && event.data.name === WEAVE_COMMAND && event.data.args !== undefined) {
       const command = decodeCommand(event.data.args)
       if (command !== undefined) {
-        const pending = new Map(state.pending)
         if (command.sessionId !== sessionId) continue
-        pending.set(String(event.data.commandId), { commandId: String(event.data.commandId), command })
+        const commandId = String(event.data.commandId)
+        const pending = { ...state.pending, [commandId]: { commandId, command } }
         state = { projection: state.projection, pending }
         continue
       }

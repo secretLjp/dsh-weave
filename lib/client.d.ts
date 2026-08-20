@@ -2,7 +2,7 @@ window.__ModuleLoader__.load({ id: "dsh-plugin-weave", factory: (require) => { v
 import { ClientContext, ISessions } from "@deepseek-ai/dsh-client-runtime/client";
 import { ConvViewProps } from "@deepseek-ai/dsh-client-ui-conversation/client";
 //#region src/protocol.d.ts
-declare const WEAVE_STATE_VERSION: 1;
+declare const WEAVE_STATE_VERSION: 3;
 type HarvestMode = 'discard' | 'summary' | 'selected' | 'full';
 type NodeStatus = 'active' | 'harvested';
 interface WeaveCandidate {

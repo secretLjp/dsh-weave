@@ -1,6 +1,6 @@
 export const WEAVE_PROJECTION = 'weave' as const
 export const WEAVE_COMMAND = 'weave' as const
-export const WEAVE_STATE_VERSION = 1 as const
+export const WEAVE_STATE_VERSION = 3 as const
 
 export type HarvestMode = 'discard' | 'summary' | 'selected' | 'full'
 export type NodeStatus = 'active' | 'harvested'

@@ -1,7 +1,7 @@
 //#region src/protocol.d.ts
 declare const WEAVE_PROJECTION: "weave";
 declare const WEAVE_COMMAND: "weave";
-declare const WEAVE_STATE_VERSION: 1;
+declare const WEAVE_STATE_VERSION: 3;
 type HarvestMode = 'discard' | 'summary' | 'selected' | 'full';
 type NodeStatus = 'active' | 'harvested';
 interface WeaveCandidate {
@@ -68,4 +68,4 @@ type WeaveCommand = {
 declare function encodeCommand(command: WeaveCommand): string;
 //#endregion
 export { WEAVE_STATE_VERSION as a, WeaveHarvest as c, encodeCommand as d, WEAVE_PROJECTION as i, WeaveProjection as l, NodeStatus as n, WeaveCandidate as o, WEAVE_COMMAND as r, WeaveCommand as s, HarvestMode as t, WeaveProposal as u };
-//# sourceMappingURL=protocol-BvsahTCt.d.ts.map
+//# sourceMappingURL=protocol-hRE2t3DK.d.ts.map

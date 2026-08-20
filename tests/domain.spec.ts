@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { SessionEvent } from '@deepseek-ai/dsh-session'
+import { snapshotJsonValue, type SessionEvent } from '@deepseek-ai/dsh-session'
 import {
   applyWeaveEvent,
   decodeCommand,
@@ -62,15 +62,29 @@ describe('Weave command protocol', () => {
     })
   })
 
-  it('clears inherited projection state at the Harness fork boundary', () => {
+  it('filters inherited commands by the receiving Session identity', () => {
+    const events = [
+      ...pair({ action: 'enable', sessionId: 'root', title: 'Main', now: 1 }),
+      { type: 'session/end-seed', seq: 2, time: 2, data: {} } as unknown as SessionEvent,
+    ]
+    expect(foldWeave(events, 'child')).toBeNull()
+  })
+
+  it('preserves projection state across a persisted Session replay boundary', () => {
     const events = [
       ...pair({ action: 'enable', sessionId: 'root', title: 'Main', now: 1 }),
       { type: 'session/end-seed', seq: 2, time: 2, data: {} } as unknown as SessionEvent,
     ]
     let state = initialFoldState()
     for (const event of events) state = applyWeaveEvent(state, event)
-    expect(state.projection).toBeNull()
-    expect(state.pending.size).toBe(0)
+    expect(state.projection).toMatchObject({ sessionId: 'root', title: 'Main' })
+    expect(Object.keys(state.pending)).toHaveLength(0)
+  })
+
+  it('keeps in-flight fold state losslessly JSON-serializable for persisted projection caches', () => {
+    const command: WeaveCommand = { action: 'enable', sessionId: 'root', title: 'Main', now: 10 }
+    const pending = applyWeaveEvent(initialFoldState(), pair(command)[0]!)
+    expect(snapshotJsonValue(pending)).toEqual(pending)
   })
 
   it('supports nested branches and multiple idempotent harvests', () => {

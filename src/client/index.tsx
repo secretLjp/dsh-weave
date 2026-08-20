@@ -155,7 +155,11 @@ function proposalPrompt(kind: 'summary' | 'selected'): string {
 }
 
 export function WeaveView(props: WeaveViewProps & { compact?: boolean }) {
-  const currentProjection = props.useProjection('weave') as WeaveProjection | null | undefined
+  const projected = props.useProjection('weave') as WeaveProjection | null | undefined
+  // A just-forked child may briefly receive a baseline folded from its
+  // inherited seed before the local adopt command lands. Never render a
+  // projection owned by another Session.
+  const currentProjection = projected?.sessionId === props.sessionId ? projected : null
   const rows = props.useSessions(snapshot => snapshot.byId) as Record<string, { parentId?: string; running?: boolean; projectionValues?: unknown }>
   const tree = useMemo(
     () => currentProjection === null || currentProjection === undefined
