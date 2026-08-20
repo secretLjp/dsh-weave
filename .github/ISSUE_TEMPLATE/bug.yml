@@ -1,0 +1,22 @@
+name: Bug report
+description: Report a reproducible Weave failure on DeepSeek Harness rc8
+body:
+  - type: input
+    id: harness
+    attributes:
+      label: DeepSeek Harness version
+      placeholder: 0.1.0-rc.8
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true

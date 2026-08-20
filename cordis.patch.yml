@@ -1,0 +1,3 @@
+- insert:
+    - id: weave
+      name: dsh-plugin-weave
